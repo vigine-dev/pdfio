@@ -1852,7 +1852,7 @@ load_obj_stream(pdfio_obj_t *obj)	// I - Object to load
 
   PDFIO_DEBUG("load_obj_stream: N=%d\n", count);
 
-  _pdfioTokenInit(&tb, obj->pdf, (_pdfio_tconsume_cb_t)pdfioStreamConsume, (_pdfio_tpeek_cb_t)pdfioStreamPeek, st);
+  _pdfioTokenInit(&tb, obj->pdf, _pdfioStreamConsumeCB, _pdfioStreamPeekCB, st);
 
   // Read the object numbers from the beginning of the stream...
   while (count > 0 && _pdfioTokenGet(&tb, buffer, sizeof(buffer)))
@@ -2088,7 +2088,7 @@ load_xref(
         return (false);
       }
 
-      _pdfioTokenInit(&tb, pdf, (_pdfio_tconsume_cb_t)_pdfioFileConsume, (_pdfio_tpeek_cb_t)_pdfioFilePeek, pdf);
+      _pdfioTokenInit(&tb, pdf, _pdfioFileConsumeCB, _pdfioFilePeekCB, pdf);
 
       if (!_pdfioValueRead(pdf, obj, &tb, &trailer, 0))
       {
@@ -2428,7 +2428,7 @@ load_xref(
 	goto repair;
       }
 
-      _pdfioTokenInit(&tb, pdf, (_pdfio_tconsume_cb_t)_pdfioFileConsume, (_pdfio_tpeek_cb_t)_pdfioFilePeek, pdf);
+      _pdfioTokenInit(&tb, pdf, _pdfioFileConsumeCB, _pdfioFilePeekCB, pdf);
 
       if (!_pdfioValueRead(pdf, NULL, &tb, &trailer, 0))
       {
@@ -2610,7 +2610,7 @@ repair_xref(
 	    _pdfioFileSeek(pdf, line_offset + (ptr - line + 3), SEEK_SET);
 	  }
 
-	  _pdfioTokenInit(&tb, pdf, (_pdfio_tconsume_cb_t)_pdfioFileConsume, (_pdfio_tpeek_cb_t)_pdfioFilePeek, pdf);
+	  _pdfioTokenInit(&tb, pdf, _pdfioFileConsumeCB, _pdfioFilePeekCB, pdf);
 
 	  if (!_pdfioValueRead(pdf, obj, &tb, &obj->value, 0))
 	  {
@@ -2688,7 +2688,7 @@ repair_xref(
 
       PDFIO_DEBUG("repair_xref: TRAILER at offset %ld\n", (long)line_offset);
 
-      _pdfioTokenInit(&tb, pdf, (_pdfio_tconsume_cb_t)_pdfioFileConsume, (_pdfio_tpeek_cb_t)_pdfioFilePeek, pdf);
+      _pdfioTokenInit(&tb, pdf, _pdfioFileConsumeCB, _pdfioFilePeekCB, pdf);
       if (!_pdfioValueRead(pdf, NULL, &tb, &trailer, 0))
       {
 	_pdfioFileError(pdf, "Unable to read cross-reference stream dictionary.");

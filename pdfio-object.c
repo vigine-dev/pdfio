@@ -490,7 +490,7 @@ _pdfioObjLoad(pdfio_obj_t *obj)		// I - Object
   _pdfioFileConsume(obj->pdf, (size_t)(ptr - line));
 
   // Then grab the object value...
-  _pdfioTokenInit(&tb, obj->pdf, (_pdfio_tconsume_cb_t)_pdfioFileConsume, (_pdfio_tpeek_cb_t)_pdfioFilePeek, obj->pdf);
+  _pdfioTokenInit(&tb, obj->pdf, _pdfioFileConsumeCB, _pdfioFilePeekCB, obj->pdf);
 
   if (!_pdfioValueRead(obj->pdf, obj, &tb, &obj->value, 0))
   {

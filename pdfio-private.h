@@ -430,6 +430,11 @@ extern bool		_pdfioStringIsAllocated(pdfio_file_t *pdf, const char *s) _PDFIO_IN
 extern void		_pdfioTokenClear(_pdfio_token_t *tb) _PDFIO_INTERNAL;
 extern void		_pdfioTokenFlush(_pdfio_token_t *tb) _PDFIO_INTERNAL;
 extern bool		_pdfioTokenGet(_pdfio_token_t *tb, char *buffer, size_t bufsize) _PDFIO_INTERNAL;
+// The token buffer calls these with its "void *" data: a callback of another type is undefined behaviour
+extern ssize_t		_pdfioFileConsumeCB(void *data, size_t bytes) _PDFIO_INTERNAL;
+extern ssize_t		_pdfioFilePeekCB(void *data, void *buffer, size_t bytes) _PDFIO_INTERNAL;
+extern ssize_t		_pdfioStreamConsumeCB(void *data, size_t bytes) _PDFIO_INTERNAL;
+extern ssize_t		_pdfioStreamPeekCB(void *data, void *buffer, size_t bytes) _PDFIO_INTERNAL;
 extern void		_pdfioTokenInit(_pdfio_token_t *tb, pdfio_file_t *pdf, _pdfio_tconsume_cb_t consume_cb, _pdfio_tpeek_cb_t peek_cb, void *cb_data);
 extern void		_pdfioTokenPush(_pdfio_token_t *tb, const char *token) _PDFIO_INTERNAL;
 extern bool		_pdfioTokenRead(_pdfio_token_t *tb, char *buffer, size_t bufsize);

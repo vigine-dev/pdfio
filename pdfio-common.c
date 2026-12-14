@@ -41,6 +41,24 @@ _pdfioFileConsume(pdfio_file_t *pdf,	// I - PDF file
 
 
 //
+// '_pdfioFileConsumeCB()' / '_pdfioFilePeekCB()' - Token callbacks for a PDF file.
+//
+
+ssize_t
+_pdfioFileConsumeCB(void *data, size_t bytes)
+{
+  return (_pdfioFileConsume((pdfio_file_t *)data, bytes));
+}
+
+
+ssize_t
+_pdfioFilePeekCB(void *data, void *buffer, size_t bytes)
+{
+  return (_pdfioFilePeek((pdfio_file_t *)data, buffer, bytes));
+}
+
+
+//
 // '_pdfioFileDefaultError()' - Default error callback.
 //
 // The default error callback writes the error message to stderr and returns

@@ -406,7 +406,7 @@ pdfioStreamGetToken(
     return (false);
 
   // Read using the token engine...
-  _pdfioTokenInit(&tb, st->pdf, (_pdfio_tconsume_cb_t)pdfioStreamConsume, (_pdfio_tpeek_cb_t)pdfioStreamPeek, st);
+  _pdfioTokenInit(&tb, st->pdf, _pdfioStreamConsumeCB, _pdfioStreamPeekCB, st);
 
   ret = _pdfioTokenRead(&tb, buffer, bufsize);
   _pdfioTokenFlush(&tb);
@@ -1411,4 +1411,22 @@ zstrerror(int error)			// I - Error number
     default :
         return ("Unknown error.");
   }
+}
+
+
+//
+// '_pdfioStreamConsumeCB()' / '_pdfioStreamPeekCB()' - Token callbacks for a stream.
+//
+
+ssize_t
+_pdfioStreamConsumeCB(void *data, size_t bytes)
+{
+  return (pdfioStreamConsume((pdfio_stream_t *)data, bytes));
+}
+
+
+ssize_t
+_pdfioStreamPeekCB(void *data, void *buffer, size_t bytes)
+{
+  return (pdfioStreamPeek((pdfio_stream_t *)data, buffer, bytes));
 }
