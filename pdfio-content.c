@@ -91,7 +91,8 @@ static pdfio_obj_t	*create_image(pdfio_dict_t *dict, const unsigned char *data, 
 static void		png_error_func(png_structp pp, png_const_charp message);
 static void		png_read_func(png_structp png_ptr, png_bytep data, size_t length);
 #endif // HAVE_LIBPNG
-static void		ttf_error_cb(pdfio_file_t *pdf, const char *message);
+static void		ttf_error_cb(void *data, const char *message);
+static void		ttf_free_cb(void *data);
 #ifndef HAVE_LIBPNG
 static unsigned		update_png_crc(unsigned crc, const unsigned char *buffer, size_t length);
 #endif // !HAVE_LIBPNG
@@ -1788,7 +1789,7 @@ pdfioFileCreateFontObjFromData(
   }
 
   // Create a TrueType font object from the data...
-  if ((font = ttfCreateData(data, datasize, 0, (ttf_err_cb_t)ttf_error_cb, pdf)) == NULL)
+  if ((font = ttfCreateData(data, datasize, 0, ttf_error_cb, pdf)) == NULL)
     return (NULL);
 
   // Create the font file dictionary and object...
@@ -1870,7 +1871,7 @@ pdfioFileCreateFontObjFromFile(
     return (NULL);
   }
 
-  if ((font = ttfCreate(filename, 0, (ttf_err_cb_t)ttf_error_cb, pdf)) == NULL)
+  if ((font = ttfCreate(filename, 0, ttf_error_cb, pdf)) == NULL)
     goto error;
 
   // Create the font file dictionary and object...
@@ -3649,7 +3650,7 @@ create_font(pdfio_obj_t *file_obj,	// I - Font file object
   done:
 
   if (obj)
-    _pdfioObjSetExtension(obj, font, (_pdfio_extfree_t)ttfDelete);
+    _pdfioObjSetExtension(obj, font, ttf_free_cb);
 
   return (obj);
 }
@@ -3862,9 +3863,13 @@ png_read_func(png_structp pp,		// I - PNG pointer
 //
 
 static void
-ttf_error_cb(pdfio_file_t *pdf,		// I - PDF file
-             const char   *message)	// I - Error message
+ttf_error_cb(void       *data,		// I - PDF file
+             const char *message)	// I - Error message
 {
+  pdfio_file_t	*pdf = (pdfio_file_t *)data;
+					// PDF file
+
+
   (pdf->error_cb)(pdf, message, pdf->error_data);
 }
 
@@ -4135,4 +4140,15 @@ write_value(pdfio_stream_t *st,		// I - Stream
     case PDFIO_VALTYPE_STRING :
 	return (pdfioStreamPrintf(st, "%S", v->value.string));
   }
+}
+
+
+//
+// 'ttf_free_cb()' - Free the font kept with an object.
+//
+
+static void
+ttf_free_cb(void *data)			// I - Font
+{
+  ttfDelete((ttf_t *)data);
 }

@@ -83,6 +83,9 @@
 // Local globals...
 //
 
+static size_t	aes_decrypt_cb(_pdfio_crypto_ctx_t *ctx, uint8_t *outbuffer, const uint8_t *inbuffer, size_t len, bool last);
+static size_t	aes_encrypt_cb(_pdfio_crypto_ctx_t *ctx, uint8_t *outbuffer, const uint8_t *inbuffer, size_t len, bool last);
+static size_t	rc4_crypt_cb(_pdfio_crypto_ctx_t *ctx, uint8_t *outbuffer, const uint8_t *inbuffer, size_t len, bool last);
 static uint8_t pdf_passpad[32] =	// Padding for passwords
 {
   0x28, 0xbf, 0x4e, 0x5e, 0x4e, 0x75, 0x8a, 0x41,
@@ -447,7 +450,7 @@ _pdfioCryptoMakeReader(
         // Initialize the RC4 context using 80 bits of the digest...
 	_pdfioCryptoRC4Init(&ctx->rc4, digest, 10);
 	*ivlen = 0;
-	return ((_pdfio_crypto_cb_t)_pdfioCryptoRC4Crypt);
+	return (rc4_crypt_cb);
 
     case PDFIO_ENCRYPTION_AES_128 :
         if (*ivlen < 16)
@@ -482,13 +485,13 @@ _pdfioCryptoMakeReader(
         {
 	  *ivlen = 0;
           _pdfioCryptoRC4Init(&ctx->rc4, digest, sizeof(digest));
-          return ((_pdfio_crypto_cb_t)_pdfioCryptoRC4Crypt);
+          return (rc4_crypt_cb);
 	}
 	else
 	{
 	  *ivlen = 16;
           _pdfioCryptoAESInit(&ctx->aes, digest, sizeof(digest), iv);
-          return ((_pdfio_crypto_cb_t)_pdfioCryptoAESDecrypt);
+          return (aes_decrypt_cb);
 	}
   }
 }
@@ -548,14 +551,14 @@ _pdfioCryptoMakeWriter(
         {
 	  *ivlen = 0;
           _pdfioCryptoRC4Init(&ctx->rc4, digest, sizeof(digest));
-          return ((_pdfio_crypto_cb_t)_pdfioCryptoRC4Crypt);
+          return (rc4_crypt_cb);
 	}
 	else
 	{
 	  *ivlen = 16;
 	  _pdfioCryptoMakeRandom(iv, *ivlen);
           _pdfioCryptoAESInit(&ctx->aes, digest, sizeof(digest), iv);
-          return ((_pdfio_crypto_cb_t)_pdfioCryptoAESEncrypt);
+          return (aes_encrypt_cb);
 	}
   }
 }
@@ -1123,4 +1126,37 @@ test_password(
     // Return whether they match...
     return (!memcmp(pdf_user_key, own_user_key, 16));
   }
+}
+
+
+//
+// 'rc4_crypt_cb()' - '_pdfioCryptoRC4Crypt()' behind the type of a crypto callback.
+//
+
+static size_t
+rc4_crypt_cb(_pdfio_crypto_ctx_t *ctx, uint8_t *outbuffer, const uint8_t *inbuffer, size_t len, bool last)
+{
+  return (_pdfioCryptoRC4Crypt(&ctx->rc4, outbuffer, inbuffer, len, last));
+}
+
+
+//
+// 'aes_decrypt_cb()' - '_pdfioCryptoAESDecrypt()' behind the type of a crypto callback.
+//
+
+static size_t
+aes_decrypt_cb(_pdfio_crypto_ctx_t *ctx, uint8_t *outbuffer, const uint8_t *inbuffer, size_t len, bool last)
+{
+  return (_pdfioCryptoAESDecrypt(&ctx->aes, outbuffer, inbuffer, len, last));
+}
+
+
+//
+// 'aes_encrypt_cb()' - '_pdfioCryptoAESEncrypt()' behind the type of a crypto callback.
+//
+
+static size_t
+aes_encrypt_cb(_pdfio_crypto_ctx_t *ctx, uint8_t *outbuffer, const uint8_t *inbuffer, size_t len, bool last)
+{
+  return (_pdfioCryptoAESEncrypt(&ctx->aes, outbuffer, inbuffer, len, last));
 }
